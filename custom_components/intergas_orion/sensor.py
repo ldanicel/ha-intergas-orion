@@ -220,6 +220,8 @@ SENSORS: tuple[IntergasSensorDescription, ...] = (
         translation_key="last_seen",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
+        # Changes on every poll, so it fills the recorder and logbook.
+        entity_registry_enabled_default=False,
         value_fn=_last_seen,
     ),
     IntergasSensorDescription(

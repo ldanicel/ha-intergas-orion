@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The **Last seen** sensor is now disabled by default. Its timestamp changes
+  on every poll, which wrote a new state to the recorder and logbook each
+  time. Enable it under the device's entities if you use it. Existing
+  installs keep the sensor as it is; only newly created entities start
+  disabled. The **Online** binary sensor still uses last seen and is not
+  affected.
+
 ## 0.5.3
 
 - Heaters on Wi-Fi (for example the Xtend Eco HP) report
