@@ -113,8 +113,9 @@ and password.
     helper with a daily cycle on the electricity consumption sensor.
   - Water pressure, central heating temperature, outdoor temperature (the
     cloud's weather for your location).
-  - Operating mode (off / manual / week schedule / holiday / error), lockout code,
-    last seen, heater/gateway signal strength (disabled by default).
+  - Operating mode (off / manual / week schedule / holiday / error), lockout code.
+  - Last seen and heater/gateway signal strength (disabled by default; enable
+    them under the device's entities if you want them).
 - **Binary sensors**: burner (on while heating) and online (the gateway
   reported to the cloud in the last 10 minutes).
 - **Switch**: adaptive schedule (the thermostat starts heating early so the
