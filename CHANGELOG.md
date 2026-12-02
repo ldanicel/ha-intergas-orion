@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4
+
+- The climate entity uses the `native_` temperature properties introduced in
+  Home Assistant 2026.11 (`native_temperature_unit`,
+  `native_current_temperature`, `native_target_temperature`). This removes the
+  deprecation warnings logged since 2026.11; the old names stop working in
+  2027.11. Older Home Assistant versions keep working with the old names.
+
 ## 0.5.3
 
 - Heaters on Wi-Fi (for example the Xtend Eco HP) report
