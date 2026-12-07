@@ -100,6 +100,9 @@ and password.
   maximum central-heating flow temperature (P050), from the boiler's own
   parameter list. Same setting as the app's device settings.
 - **Sensors** (created only if the cloud reports the value):
+  - Room temperature of each zone (for example `Zone A room temperature`),
+    the same value the climate card shows, as a sensor for history,
+    statistics and automations.
   - Gas consumption: heating, hot water and their total, in m³ and usable in
     the Energy dashboard. The API does not state the unit; m³ matches the
     values the app shows.

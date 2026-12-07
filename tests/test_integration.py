@@ -3,6 +3,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from yarl import URL
@@ -204,6 +205,19 @@ async def test_sensors_and_binary_sensors(hass: HomeAssistant, api) -> None:
     assert hass.states.get(_entity(hass, "binary_sensor", "burner")).state == "on"
     # last_seen long ago: the gateway counts as offline.
     assert hass.states.get(_entity(hass, "binary_sensor", "online")).state == "off"
+
+
+async def test_zone_room_temperature_sensor(hass: HomeAssistant, api) -> None:
+    mock_cloud(api)
+    await _setup(hass)
+    entity_id = _entity(hass, "sensor", "zone_a_room_temperature")
+    state = hass.states.get(entity_id)
+    assert state.state == "19.8"
+    assert state.attributes["unit_of_measurement"] == "°C"
+    assert state.attributes["device_class"] == "temperature"
+    assert state.attributes["state_class"] == "measurement"
+    entry = er.async_get(hass).async_get(entity_id)
+    assert entry.unique_id == f"{HID}_zone1_room_temperature"
 
 
 async def test_heat_pump_energy_sensors(hass: HomeAssistant, api) -> None:
