@@ -36,6 +36,11 @@ from .entity import IntergasEntity, schedule_points
 CONFIRM_DELAY = 15
 PENDING_TIMEOUT = 180
 
+# Home Assistant 2026.11 renamed the climate temperature properties to
+# native_* and deprecated the old names (removed in 2027.11). Older cores only
+# know the old names, so those are provided as aliases there.
+LEGACY_CLIMATE_API = not hasattr(ClimateEntity, "native_current_temperature")
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -67,7 +72,9 @@ def preset_label(preset: dict) -> str:
 class IntergasZoneClimate(IntergasEntity, ClimateEntity):
     """A heating zone exposed as a climate entity."""
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    if LEGACY_CLIMATE_API:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = MIN_TEMP
     _attr_max_temp = MAX_TEMP
     _attr_target_temperature_step = 0.5
@@ -131,11 +138,11 @@ class IntergasZoneClimate(IntergasEntity, ClimateEntity):
         return features
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         return self._zone.get("temperature_room")
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         reported = self._zone.get("temperature_heater_setpoint")
         if self._pending_target is not None:
             if reported == self._pending_target or monotonic() > self._pending_target_until:
@@ -143,6 +150,16 @@ class IntergasZoneClimate(IntergasEntity, ClimateEntity):
             else:
                 return self._pending_target
         return reported
+
+    if LEGACY_CLIMATE_API:
+
+        @property
+        def current_temperature(self) -> float | None:
+            return self.native_current_temperature
+
+        @property
+        def target_temperature(self) -> float | None:
+            return self.native_target_temperature
 
     @property
     def _reported_mode(self) -> HVACMode:
@@ -191,11 +208,11 @@ class IntergasZoneClimate(IntergasEntity, ClimateEntity):
         if self.hvac_mode == HVACMode.AUTO:
             preset = self._current_schedule_preset()
             # During a temporary override the setpoint differs from the preset.
-            if preset and preset.get("temperature") == self.target_temperature:
+            if preset and preset.get("temperature") == self.native_target_temperature:
                 return preset_label(preset)
             return None
         for preset in self._presets:
-            if preset.get("temperature") == self.target_temperature:
+            if preset.get("temperature") == self.native_target_temperature:
                 return preset_label(preset)
         return None
 
@@ -288,7 +305,7 @@ class IntergasZoneClimate(IntergasEntity, ClimateEntity):
         """
         preset = self._current_schedule_preset()
         temperature = preset and preset.get("temperature")
-        if temperature is None or temperature == self.target_temperature:
+        if temperature is None or temperature == self.native_target_temperature:
             return
         await self.coordinator.client.set_zone_temperature(
             self._heater_id, self._zone_number, temperature
