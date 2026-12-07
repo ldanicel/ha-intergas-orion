@@ -263,6 +263,11 @@ async def async_setup_entry(
         for desc in SENSORS:
             if desc.key in ALWAYS_CREATE or desc.value_fn(bundle) is not None:
                 entities.append(IntergasSensor(coordinator, hid, desc))
+        for zone in bundle.get("zones") or []:
+            if "zone_number" in zone and zone.get("temperature_room") is not None:
+                entities.append(
+                    IntergasZoneTemperatureSensor(coordinator, hid, zone["zone_number"])
+                )
     async_add_entities(entities)
 
 
@@ -277,3 +282,41 @@ class IntergasSensor(IntergasEntity, SensorEntity):
     @property
     def native_value(self):
         return self.entity_description.value_fn(self._bundle)
+
+
+class IntergasZoneTemperatureSensor(IntergasEntity, SensorEntity):
+    """Room temperature measured by a zone's thermostat.
+
+    The same value is the climate entity's current_temperature attribute; as
+    a sensor it gets history and long-term statistics and is easier to use in
+    automations.
+    """
+
+    _attr_translation_key = "room_temperature"
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: IntergasCoordinator, heater_id: str, zone_number: int):
+        super().__init__(coordinator, heater_id)
+        self._zone_number = zone_number
+        self._attr_unique_id = f"{heater_id}_zone{zone_number}_room_temperature"
+
+    @property
+    def _zone(self) -> dict:
+        for z in self._bundle.get("zones") or []:
+            if z.get("zone_number") == self._zone_number:
+                return z
+        return {}
+
+    @property
+    def translation_placeholders(self) -> dict[str, str]:
+        return {"zone": self._zone.get("name") or f"Zone {self._zone_number}"}
+
+    @property
+    def available(self) -> bool:
+        return super().available and bool(self._zone)
+
+    @property
+    def native_value(self) -> float | None:
+        return self._zone.get("temperature_room")

@@ -95,6 +95,9 @@
           "error": "Error",
           "unknown": "Unknown"
         }
+      },
+      "room_temperature": {
+        "name": "{zone} room temperature"
       }
     },
     "binary_sensor": {
